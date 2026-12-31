@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANALYSIS REPORT // MiniSOC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="app-container">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <div>
+          <h1>MINISOC <span class="mono-dim">// ANALYSIS REPORT</span></h1>
+          <p class="subtitle">FILE: {{ data.filename }} | SCAN ID: {{ scan_id }}</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-outline">NEW SCAN</a>
+        <button id="exportCsvBtn" class="btn btn-outline">EXPORT CSV</button>
+        <button id="exportJsonBtn" class="btn btn-outline">EXPORT JSON</button>
+      </div>
+    </header>
+
+    {% set crit_count = data.alerts | selectattr('severity', 'equalto', 'CRITICAL') | list | length %}
+    {% set high_count = data.alerts | selectattr('severity', 'equalto', 'HIGH') | list | length %}
+    {% set med_low_count = (data.alerts | length) - crit_count - high_count %}
+
+    {% set cat_auth = data.alerts | selectattr('category', 'equalto', 'Authentication & Access') | list | length %}
+    {% set cat_net = data.alerts | selectattr('category', 'equalto', 'Network & Traffic') | list | length %}
+    {% set cat_sys = data.alerts | selectattr('category', 'equalto', 'System & Process') | list | length %}
+    {% set cat_web = data.alerts | selectattr('category', 'equalto', 'Application & Web') | list | length %}
+    {% set cat_log = data.alerts | selectattr('category', 'equalto', 'Log Integrity') | list | length %}
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">LINES SCANNED</span>
+        <h2>{{ data.total_lines }}</h2>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">TOTAL ALERTS</span>
+        <h2>{{ data.alerts | length }}</h2>
+      </div>
+      <div class="kpi-card glow-strong">
+        <span class="kpi-label">CRITICAL</span>
+        <h2>{{ crit_count }}</h2>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">HIGH</span>
+        <h2>{{ high_count }}</h2>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">MEDIUM / LOW</span>
+        <h2>{{ med_low_count }}</h2>
+      </div>
+    </section>
+
+    <!-- 5-Vector Category Tabs -->
+    <section class="cat-grid">
+      <button class="cat-card active" data-category="ALL">
+        <span>ALL VECTORS</span>
+        <span class="cat-count">{{ data.alerts | length }}</span>
+      </button>
+      <button class="cat-card" data-category="Authentication & Access">
+        <span>01. AUTH &amp; ACCESS</span>
+        <span class="cat-count">{{ cat_auth }}</span>
+      </button>
+      <button class="cat-card" data-category="Network & Traffic">
+        <span>02. NETWORK &amp; TRAFFIC</span>
+        <span class="cat-count">{{ cat_net }}</span>
+      </button>
+      <button class="cat-card" data-category="System & Process">
+        <span>03. SYSTEM &amp; PROCESS</span>
+        <span class="cat-count">{{ cat_sys }}</span>
+      </button>
+      <button class="cat-card" data-category="Application & Web">
+        <span>04. APP &amp; WEB</span>
+        <span class="cat-count">{{ cat_web }}</span>
+      </button>
+      <button class="cat-card" data-category="Log Integrity">
+        <span>05. LOG INTEGRITY</span>
+        <span class="cat-count">{{ cat_log }}</span>
+      </button>
+    </section>
+
+    <!-- Search & Severity Filter -->
+    <section class="controls-bar">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="FILTER BY IP, RULE, MITRE ID, CATEGORY, OR RAW PAYLOAD..."
+      />
+      <select id="severityFilter" class="select-input">
+        <option value="ALL">ALL SEVERITIES</option>
+        <option value="CRITICAL">CRITICAL</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+    </section>
+
+    <!-- Results Table -->
+    <section class="table-section">
+      <table>
+        <thead>
+          <tr>
+            <th>LINE</th>
+            <th>SEVERITY</th>
+            <th>CATEGORY</th>
+            <th>DETECTION RULE</th>
+            <th>MITRE</th>
+            <th>SOURCE IP</th>
+            <th>RAW EVENT</th>
+          </tr>
+        </thead>
+        <tbody id="alertsTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Pass server-side alerts and scan ID cleanly to JS -->
+  <script id="scanData" type="application/json" data-scan-id="{{ scan_id }}">{{ data.alerts | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% include 'osint_footer.html' %}
+</body>
+</html>

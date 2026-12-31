@@ -1,0 +1,58 @@
+{% set target_ip = alert.src_ip if (alert is defined and alert.src_ip) else '' %}
+{% set is_public_ip = (
+  target_ip and target_ip != 'N/A' and target_ip != '::1'
+  and not target_ip.startswith('127.') and not target_ip.startswith('10.')
+  and not target_ip.startswith('192.168.') and not target_ip.startswith('169.254.')
+  and not target_ip.startswith('172.16.') and not target_ip.startswith('172.17.')
+  and not target_ip.startswith('172.18.') and not target_ip.startswith('172.19.')
+  and not target_ip.startswith('172.2') and not target_ip.startswith('172.30.')
+  and not target_ip.startswith('172.31.')
+) %}
+
+<footer class="osint-footer">
+  <div class="osint-footer-header">
+    <span class="detail-heading" style="margin-bottom:0;">
+      OSINT &amp; THREAT INTEL TOOLKIT
+      {% if is_public_ip %}
+        <span class="mono-dim"> — [ AUTO-LINKED TO {{ target_ip }} ]</span>
+      {% else %}
+        <span class="mono-dim"> — [ QUICK ANALYST LAUNCHER ]</span>
+      {% endif %}
+    </span>
+  </div>
+
+  <div class="osint-grid">
+    <a class="osint-card" href="{{ 'https://www.virustotal.com/gui/ip-address/' ~ target_ip if is_public_ip else 'https://www.virustotal.com/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">VIRUSTOTAL ↗</span>
+      <span class="osint-desc">Multi-engine reputation scanner for IPs, domains, URLs, and file hashes.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://www.abuseipdb.com/check/' ~ target_ip if is_public_ip else 'https://www.abuseipdb.com/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">ABUSEIPDB ↗</span>
+      <span class="osint-desc">Crowd-sourced abuse reports and confidence scores for brute-force &amp; scan IPs.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://www.shodan.io/host/' ~ target_ip if is_public_ip else 'https://www.shodan.io/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">SHODAN ↗</span>
+      <span class="osint-desc">Internet-facing host details, open ports, service banners, and exposed CVEs.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://otx.alienvault.com/indicator/ip/' ~ target_ip if is_public_ip else 'https://otx.alienvault.com/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">ALIENVAULT OTX ↗</span>
+      <span class="osint-desc">Community threat pulses, related malware families, and historical IOC links.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://urlscan.io/search/#ip:' ~ target_ip if is_public_ip else 'https://urlscan.io/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">URLSCAN.IO ↗</span>
+      <span class="osint-desc">Past web scans, screenshots, redirects, and DOM snapshots linked to an IP or URL.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://search.censys.io/hosts/' ~ target_ip if is_public_ip else 'https://search.censys.io/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">CENSYS ↗</span>
+      <span class="osint-desc">TLS certificates, open services, and infrastructure fingerprinting data.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://threatfox.abuse.ch/browse.php?search=ioc:' ~ target_ip if is_public_ip else 'https://threatfox.abuse.ch/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">THREATFOX ↗</span>
+      <span class="osint-desc">abuse.ch database tracking active malware C2 infrastructure and IOCs.</span>
+    </a>
+    <a class="osint-card" href="{{ 'https://whois.arin.net/rest/ip/' ~ target_ip if is_public_ip else 'https://whois.arin.net/' }}" target="_blank" rel="noopener">
+      <span class="osint-title">ARIN WHOIS ↗</span>
+      <span class="osint-desc">Network ownership, ISP/ASN allocation, and abuse contact records.</span>
+    </a>
+  </div>
+</footer>

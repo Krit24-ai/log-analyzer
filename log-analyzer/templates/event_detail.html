@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVENT #{{ alert.id }} // MiniSOC Deep Inspect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="app-container">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <div>
+          <h1>MINISOC <span class="mono-dim">// DEEP EVENT INSPECTOR</span></h1>
+          <p class="subtitle">FILE: {{ filename }} | LINE: {{ alert.line }} | FORMAT: {{ alert.parsed.format }}</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="{{ url_for('results', scan_id=scan_id) }}" class="btn btn-outline">← BACK TO DASHBOARD</a>
+        <button class="btn btn-glow" onclick="window.close()">CLOSE TAB</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card glow-strong">
+        <span class="kpi-label">SEVERITY</span>
+        <h2><span class="badge badge-{{ alert.severity }}">{{ alert.severity }}</span></h2>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">CATEGORY</span>
+        <h2 style="font-size:1.1rem;">{{ alert.category }}</h2>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">MITRE ATT&amp;CK</span>
+        <h2 style="font-size:1.1rem;">{{ alert.mitre }}</h2>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">SOURCE IP</span>
+        <h2 style="font-size:1.1rem;">{{ alert.src_ip }}</h2>
+      </div>
+    </section>
+
+    <section class="detail-panel">
+      <div class="detail-heading">DETECTION RULE</div>
+      <p class="detail-value">{{ alert.rule }}</p>
+    </section>
+
+    {% if alert.parsed.message %}
+    <section class="detail-panel">
+      <div class="detail-heading">PARSED MESSAGE</div>
+      <pre class="code-box">{{ alert.parsed.message }}</pre>
+    </section>
+    {% endif %}
+
+    <section class="table-section">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 260px;">EXTRACTED FIELD</th>
+            <th>VALUE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Timestamp</td><td>{{ alert.parsed.timestamp }}</td></tr>
+          <tr><td>Hostname</td><td>{{ alert.parsed.hostname }}</td></tr>
+          <tr><td>Event ID</td><td>{{ alert.parsed.event_id }}</td></tr>
+          <tr><td>Channel / Source</td><td>{{ alert.parsed.channel }}</td></tr>
+          <tr><td>User / Account</td><td>{{ alert.parsed.user }}</td></tr>
+          {% for key, val in alert.parsed.fields.items() %}
+            {% if key != 'Message' %}
+            <tr>
+              <td>{{ key }}</td>
+              <td class="raw-log">{{ val }}</td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="detail-panel">
+      <div class="detail-heading">RAW PAYLOAD</div>
+      <pre class="code-box">{{ alert.raw }}</pre>
+    </section>
+  </div>
+{% include 'osint_footer.html' %}
+</body>
+</html>

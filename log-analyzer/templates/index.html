@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOG ANALYZER // MiniSOC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="app-container" style="max-width: 960px; margin: 0 auto; padding: 48px 20px;">
+    <main class="upload-card">
+      <div class="pulse-dot" style="margin: 0 auto 14px;"></div>
+      <h1>LOG ANALYZER</h1>
+      <p class="subtitle" style="margin-bottom: 24px;">
+        MULTI-VECTOR SOC TRIAGE &amp; MITRE ATT&amp;CK ENGINE
+      </p>
+
+      <div id="dropZone" class="drop-zone">
+        <p class="drop-text">
+          DROP FILE HERE OR
+          <button type="button" id="browseBtn" class="browse-link">BROWSE</button>
+        </p>
+        <p class="drop-sub">SUPPORTS .LOG / .TXT / .CSV</p>
+        <input type="file" id="logFileInput" accept=".log,.txt,.csv" hidden />
+        <p id="selectedFileName" class="selected-file"></p>
+      </div>
+
+      <div style="margin: 16px 0; text-align: left;">
+        <label
+          for="maxSizeSelect"
+          style="font-size: 0.72rem; letter-spacing: 0.08em; color: #9e9e9e; display: block; margin-bottom: 6px;"
+        >
+          MAX FILE SIZE LIMIT
+        </label>
+        <select id="maxSizeSelect" class="select-input" style="width: 100%;">
+          <option value="10">10 MB (Fast / Public Demo)</option>
+          <option value="50">50 MB</option>
+          <option value="100">100 MB</option>
+          <option value="500">500 MB (Local)</option>
+          <option value="1024">1 GB (Local Only)</option>
+        </select>
+      </div>
+
+      <button type="button" id="analyzeBtn" class="btn btn-glow analyze-btn" disabled>
+        ANALYZE LOG FILE
+      </button>
+
+      <p id="uploadError" class="upload-error"></p>
+      <p class="subtitle" style="margin-top: 14px; font-size: 0.65rem; opacity: 0.7;">
+        DEMO ONLY — DO NOT UPLOAD CONFIDENTIAL OR PRODUCTION LOGS
+      </p>
+    </main>
+
+    {% include 'osint_footer.html' %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+</body>
+</html>
